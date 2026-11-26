@@ -1,0 +1,5 @@
+.env
+__pycache__/
+*.pyc
+datos_crudos/fuente_original/
+.ipynb_checkpoints/
