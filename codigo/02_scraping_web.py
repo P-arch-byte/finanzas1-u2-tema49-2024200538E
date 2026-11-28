@@ -1,9 +1,9 @@
 # Nombres y apellidos: PIERO MARLON YUPANQUI MARTINEZ
 # Código de matrícula: 2024200538E
 # Tema 49 (Unidad II): Evaluación de la inversión pública en la región Junín: ejecución y rentabilidad social
-# Fecha de extracción: 2026-11-26
+# Fecha de extracción: 2026-11-27
 """Vía descarga programática (numeral 2.4.3): el script solicita desde su URL oficial los CSV de
-Datos Abiertos del MEF (Seguimiento de Proyectos de Inversión y Detalle de inversiones), deja los
+Datos Abiertos del MEF (un archivo de Seguimiento por cada año y el Detalle de inversiones), deja los
 originales intactos y los lee con código, filtrando proyectos ubicados en Junín."""
 import hashlib, time
 from datetime import datetime
@@ -96,24 +96,18 @@ def leer_filtrado(ruta, col_depto, col_anio=None, anios=None):
     raise RuntimeError(f"No se pudo leer {ruta}")
 
 def extraer_seguimiento():
-    """Seguimiento-PI: PIA, PIM, devengado y costo. Un archivo trae varios años; se completan los que falten."""
-    faltan, partes = set(ANIOS), []
-    for anio_archivo in range(ANIOS[-1], ANIOS[0] - 1, -1):
-        if not faltan:
-            break
-        try:
-            ruta = descargar(f"{anio_archivo}-Seguimiento-PI.csv")
-        except RuntimeError as e:
-            log(f"Se omite el archivo {anio_archivo}: {e}")
-            continue
-        df = leer_filtrado(ruta, "DEPARTAMENTO_META_NOMBRE", "ANO_EJE", faltan)
-        hallados = set(pd.to_numeric(df["ANO_EJE"]).astype(int)) if len(df) else set()
-        log(f"Archivo {anio_archivo}: {len(df)} filas de Junín; años hallados: {sorted(hallados)}")
-        if len(df):
-            partes.append(df)
-        faltan -= hallados
-    if faltan:
-        log(f"AVISO: no se hallaron datos de Junín para los años {sorted(faltan)}")
+    """Seguimiento-PI: de cada archivo anual se toman las filas cuyo ANO_EJE coincide con el año del archivo."""
+    partes = []
+    for anio in ANIOS:
+        ruta = descargar(f"{anio}-Seguimiento-PI.csv")
+        df = leer_filtrado(ruta, "DEPARTAMENTO_META_NOMBRE", "ANO_EJE", [anio])
+        pim = pd.to_numeric(df["MONTO_PIM"], errors="coerce")
+        dev = pd.to_numeric(df["MONTO_DEVENGADO_ANO_EJE"], errors="coerce")
+        log(f"Archivo {anio}: {len(df)} filas de Junín con ANO_EJE={anio} | filas con PIM>0: {int((pim > 0).sum())} "
+            f"| filas con devengado>0: {int((dev > 0).sum())} | proyectos: {df['PRODUCTO_PROYECTO'].nunique()}")
+        if int((pim > 0).sum()) == 0:
+            log(f"AVISO: el archivo {anio} no trae PIM positivo para {anio}")
+        partes.append(df)
     seg = pd.concat(partes, ignore_index=True)
     seg.to_csv(CRUDOS / f"datos_crudos_{COD_MATRICULA}_mef_seguimiento.csv", index=False, encoding="utf-8")
     return seg
@@ -126,7 +120,7 @@ def extraer_detalle():
     return det
 
 if __name__ == "__main__":
-    log(f"INICIO 02_scraping_web | matrícula {COD_MATRICULA} | {FECHA_INICIO} a {FECHA_CORTE}")
+    log(f"INICIO 02_scraping_web (v2, un archivo por año) | matrícula {COD_MATRICULA} | {FECHA_INICIO} a {FECHA_CORTE}")
     revisar_robots()
     seg = extraer_seguimiento()
     det = extraer_detalle()

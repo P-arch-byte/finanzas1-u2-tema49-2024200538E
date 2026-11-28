@@ -55,3 +55,120 @@
 [2026-11-28 03:02:17] Detalle: 8913 inversiones de Junín
 [2026-11-28 03:02:17] Proyectos del Seguimiento que cruzan con el Detalle: 2538 de 3771
 [2026-11-28 03:02:17] FIN 02_scraping_web
+[2026-11-28 03:07:28] INICIO 03_limpieza_datos | 2019-01-01 a 2025-12-31
+[2026-11-28 03:07:28] Seguimiento: 17649 filas crudas -> 17649 dentro de 2019-2025
+[2026-11-28 03:07:28]   COSTO_ACTUAL: 0 faltantes
+[2026-11-28 03:07:28]   MONTO_PIA: 0 faltantes
+[2026-11-28 03:07:28]   MONTO_PIM: 0 faltantes
+[2026-11-28 03:07:28]   MONTO_DEVENGADO_ANO_EJE: 0 faltantes
+[2026-11-28 03:07:28]   MONTO_EJECUCION_TOTAL: 0 faltantes
+[2026-11-28 03:07:28]   Grupos CUI-año donde el costo varía entre filas: 0 (se toma el máximo)
+[2026-11-28 03:07:28] Seguimiento agregado: 8974 filas CUI-año | 3771 proyectos
+[2026-11-28 03:07:28] Detalle: 8913 filas -> 8913 inversiones únicas (0 duplicados eliminados)
+[2026-11-28 03:07:28] Valores atípicos marcados (avance > 150.0%): 0
+[2026-11-28 03:07:29] datos_procesados: 8974 filas x 35 columnas | proyectos=3771 | SHA256=76ef8eb5f290a144a141164b249525428ce05aff968802d2c4fcb25ca7e03927
+[2026-11-28 03:07:29] Con datos del Detalle: 6110 filas | con avance físico: 4706
+[2026-11-28 03:07:29] FIN 03_limpieza_datos
+[2026-11-28 03:16:27] INICIO 04_analisis | 8974 filas x 35 columnas | 3771 proyectos
+[2026-11-28 03:16:27] Muestra de cotejo guardada: muestra_cotejo_10_obs.csv
+[2026-11-28 03:16:27] Tabla guardada: tabla1_descriptivos (6 filas)
+[2026-11-28 03:16:27] Tabla guardada: tabla2_ejecucion_anual (1 filas)
+[2026-11-28 03:16:29] Figura guardada: figura1_pim_devengado_anual
+[2026-11-28 03:16:29] Figura guardada: figura2_avance_vs_pbi
+[2026-11-28 03:16:29] Correlacion avance agregado vs crecimiento PBI (n=1 años, exploratoria): nan
+[2026-11-28 03:16:29] Tabla guardada: tabla3_ejecucion_por_funcion (10 filas)
+[2026-11-28 03:16:29] Proyectos con avance fisico y financiero validos: 1730
+[2026-11-28 03:16:29] Figura guardada: figura3_fisico_vs_financiero
+[2026-11-28 03:16:29] Tabla guardada: tabla4_brecha_fisico_financiera (7 filas)
+[2026-11-28 03:16:29] Tabla guardada: tabla5_costo_por_beneficiario (10 filas)
+[2026-11-28 03:16:32] Tabla guardada: tabla6_regresion_avance_fisico (5 filas)
+[2026-11-28 03:16:32] MCO: N=1730 | R2=0.193
+[2026-11-28 03:16:32] FIN 04_analisis
+[2026-11-28 03:22:28] INICIO 02_scraping_web (v2, un archivo por año) | matrícula 2024200538E | 2019-01-01 a 2025-12-31
+[2026-11-28 03:22:28] robots.txt -> HTTP 404 | '<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">\n<html><head>\n<title>404 Not Found</title>\n</head><body>\n<h1>Not Found</h1>\n<p>The requested URL was not found on this server.</p>\n<hr>\n<address>Apach'
+[2026-11-28 03:22:30] GET https://fs.datosabiertos.mef.gob.pe/datastorefiles/2019-Seguimiento-PI.csv -> HTTP 200 | bytes=260141077
+[2026-11-28 03:22:45] 2019-Seguimiento-PI.csv | SHA256=fe48317b8ed76459368a7baae0a512c21ab78d8fe2386506fed1d875280562e8
+[2026-11-28 03:22:51] Archivo 2019: 5023 filas de Junín con ANO_EJE=2019 | filas con PIM>0: 4208 | filas con devengado>0: 3122 | proyectos: 2785
+[2026-11-28 03:22:52] GET https://fs.datosabiertos.mef.gob.pe/datastorefiles/2020-Seguimiento-PI.csv -> HTTP 200 | bytes=276796857
+[2026-11-28 03:23:07] 2020-Seguimiento-PI.csv | SHA256=3c6f893c9c0a35c527c76734586e56680c8f5cda257d8e9dfaf5653a1d571ba0
+[2026-11-28 03:23:16] Archivo 2020: 4965 filas de Junín con ANO_EJE=2020 | filas con PIM>0: 4192 | filas con devengado>0: 3162 | proyectos: 2815
+[2026-11-28 03:23:17] GET https://fs.datosabiertos.mef.gob.pe/datastorefiles/2021-Seguimiento-PI.csv -> HTTP 200 | bytes=295758975
+[2026-11-28 03:23:34] 2021-Seguimiento-PI.csv | SHA256=548e886f63259e5e481ec7defc54c463630799f31b4ca1ff7d408366fcd04291
+[2026-11-28 03:23:41] Archivo 2021: 4818 filas de Junín con ANO_EJE=2021 | filas con PIM>0: 4269 | filas con devengado>0: 3378 | proyectos: 2874
+[2026-11-28 03:23:42] GET https://fs.datosabiertos.mef.gob.pe/datastorefiles/2022-Seguimiento-PI.csv -> HTTP 200 | bytes=315008297
+[2026-11-28 03:24:00] 2022-Seguimiento-PI.csv | SHA256=27d7191a09b573bb7dbdd1a07dcce6ec8ad43b17836167326a10e8141e4854f5
+[2026-11-28 03:24:07] Archivo 2022: 5313 filas de Junín con ANO_EJE=2022 | filas con PIM>0: 4856 | filas con devengado>0: 4125 | proyectos: 3234
+[2026-11-28 03:24:08] GET https://fs.datosabiertos.mef.gob.pe/datastorefiles/2023-Seguimiento-PI.csv -> HTTP 200 | bytes=312991286
+[2026-11-28 03:24:29] 2023-Seguimiento-PI.csv | SHA256=36ff8d4f5c20229d30e309ed7d1b7834a7ca65ca6e0e3217903e716a238bc41b
+[2026-11-28 03:24:35] Archivo 2023: 5378 filas de Junín con ANO_EJE=2023 | filas con PIM>0: 4552 | filas con devengado>0: 3765 | proyectos: 3350
+[2026-11-28 03:24:36] GET https://fs.datosabiertos.mef.gob.pe/datastorefiles/2024-Seguimiento-PI.csv -> HTTP 200 | bytes=333192635
+[2026-11-28 03:24:54] 2024-Seguimiento-PI.csv | SHA256=8e8efb2848aaa9903dfaadaa8fe861ae17ec0093eded6d9029eb6dea53e1a91a
+[2026-11-28 03:25:03] Archivo 2024: 5434 filas de Junín con ANO_EJE=2024 | filas con PIM>0: 4540 | filas con devengado>0: 3665 | proyectos: 3657
+[2026-11-28 03:25:03] Ya existe 2025-Seguimiento-PI.csv; se reutiliza
+[2026-11-28 03:25:04] 2025-Seguimiento-PI.csv | SHA256=09ca53c79f3416adde4dfa12ea4304993381358207eb86e364a16f207a88e426
+[2026-11-28 03:25:10] Archivo 2025: 5381 filas de Junín con ANO_EJE=2025 | filas con PIM>0: 4499 | filas con devengado>0: 3716 | proyectos: 3666
+[2026-11-28 03:25:11] Ya existe DETALLE_INVERSIONES.csv; se reutiliza
+[2026-11-28 03:25:12] DETALLE_INVERSIONES.csv | SHA256=ecf5a3c3551a689f90e1d4bee6edb2017f5f6d8eb5b0a0d8a2ec070e38ba8b28
+[2026-11-28 03:25:18] Seguimiento: 36312 filas | proyectos únicos=11317 | años=['2019', '2020', '2021', '2022', '2023', '2024', '2025']
+[2026-11-28 03:25:18] Detalle: 8913 inversiones de Junín
+[2026-11-28 03:25:18] Proyectos del Seguimiento que cruzan con el Detalle: 5242 de 11317
+[2026-11-28 03:25:18] FIN 02_scraping_web
+[2026-11-28 03:25:48] INICIO 03_limpieza_datos | 2019-01-01 a 2025-12-31
+[2026-11-28 03:25:48] Seguimiento: 36312 filas crudas -> 36312 dentro de 2019-2025
+[2026-11-28 03:25:48]   COSTO_ACTUAL: 0 faltantes
+[2026-11-28 03:25:48]   MONTO_PIA: 0 faltantes
+[2026-11-28 03:25:48]   MONTO_PIM: 0 faltantes
+[2026-11-28 03:25:48]   MONTO_DEVENGADO_ANO_EJE: 0 faltantes
+[2026-11-28 03:25:48]   MONTO_EJECUCION_TOTAL: 0 faltantes
+[2026-11-28 03:25:48]   Grupos CUI-año donde el costo varía entre filas: 0 (se toma el máximo)
+[2026-11-28 03:25:48] Seguimiento agregado: 22381 filas CUI-año | 11317 proyectos
+[2026-11-28 03:25:49] Detalle: 8913 filas -> 8913 inversiones únicas (0 duplicados eliminados)
+[2026-11-28 03:25:49] Valores atípicos marcados (avance > 150.0%): 1
+[2026-11-28 03:25:50] datos_procesados: 22381 filas x 35 columnas | proyectos=11317 | SHA256=d9bf0dd818bd21c29049a0440bbdfffa5460ff68af229047923ec66a9e5eed27
+[2026-11-28 03:25:50] Con datos del Detalle: 11558 filas | con avance físico: 9101
+[2026-11-28 03:25:50] FIN 03_limpieza_datos
+[2026-11-28 03:27:30] INICIO 04_analisis | 22381 filas x 35 columnas | 11317 proyectos
+[2026-11-28 03:27:30] Muestra de cotejo guardada: muestra_cotejo_10_obs.csv
+[2026-11-28 03:27:30] Tabla guardada: tabla1_descriptivos (6 filas)
+[2026-11-28 03:27:30] Tabla guardada: tabla2_ejecucion_anual (7 filas)
+[2026-11-28 03:27:30] Figura guardada: figura1_pim_devengado_anual
+[2026-11-28 03:27:30] Figura guardada: figura2_avance_vs_pbi
+[2026-11-28 03:27:30] Correlacion avance agregado vs crecimiento PBI (n=7 años, exploratoria): 0.137
+[2026-11-28 03:27:31] Tabla guardada: tabla3_ejecucion_por_funcion (10 filas)
+[2026-11-28 03:27:31] Proyectos con avance fisico y de ejecucion validos: 3690
+[2026-11-28 03:27:31] Figura guardada: figura3_fisico_vs_financiero
+[2026-11-28 03:27:31] Tabla guardada: tabla4_brecha_fisico_financiera (7 filas)
+[2026-11-28 03:27:31] Tabla guardada: tabla5_costo_por_beneficiario (10 filas)
+[2026-11-28 03:27:32] Tabla guardada: tabla6_regresion_avance_fisico (5 filas)
+[2026-11-28 03:27:32] MCO: N=3690 | R2=0.994
+[2026-11-28 03:27:32] FIN 04_analisis
+[2026-11-28 03:29:22] INICIO 03_limpieza_datos | 2019-01-01 a 2025-12-31
+[2026-11-28 03:29:22] Seguimiento: 36312 filas crudas -> 36312 dentro de 2019-2025
+[2026-11-28 03:29:23]   COSTO_ACTUAL: 0 faltantes
+[2026-11-28 03:29:23]   MONTO_PIA: 0 faltantes
+[2026-11-28 03:29:23]   MONTO_PIM: 0 faltantes
+[2026-11-28 03:29:23]   MONTO_DEVENGADO_ANO_EJE: 0 faltantes
+[2026-11-28 03:29:23]   MONTO_EJECUCION_TOTAL: 0 faltantes
+[2026-11-28 03:29:23]   Grupos CUI-año donde el costo varía entre filas: 0 (se toma el máximo)
+[2026-11-28 03:29:23] Seguimiento agregado: 22381 filas CUI-año | 11317 proyectos
+[2026-11-28 03:29:23] Detalle: 8913 filas -> 8913 inversiones únicas (0 duplicados eliminados)
+[2026-11-28 03:29:23] Valores atípicos marcados (avance > 150.0%): 1
+[2026-11-28 03:29:24] datos_procesados: 22381 filas x 36 columnas | proyectos=11317 | SHA256=a95775aa771572b28da498fd49e050b901ab49ad385f0c72372882eaa4906e65
+[2026-11-28 03:29:24] Con datos del Detalle: 11558 filas | con avance físico: 9101
+[2026-11-28 03:29:24] FIN 03_limpieza_datos
+[2026-11-28 03:29:25] INICIO 04_analisis | 22381 filas x 36 columnas | 11317 proyectos
+[2026-11-28 03:29:25] Muestra de cotejo guardada: muestra_cotejo_10_obs.csv
+[2026-11-28 03:29:26] Tabla guardada: tabla1_descriptivos (6 filas)
+[2026-11-28 03:29:26] Tabla guardada: tabla2_ejecucion_anual (7 filas)
+[2026-11-28 03:29:26] Figura guardada: figura1_pim_devengado_anual
+[2026-11-28 03:29:26] Figura guardada: figura2_avance_vs_pbi
+[2026-11-28 03:29:26] Correlacion avance agregado vs crecimiento PBI (n=7 años, exploratoria): 0.137
+[2026-11-28 03:29:26] Tabla guardada: tabla3_ejecucion_por_funcion (10 filas)
+[2026-11-28 03:29:26] Correlacion AVANCE_EJECUCION (Detalle) vs avance fisico: 1.000 (casi identicas: no se usa como avance financiero)
+[2026-11-28 03:29:26] Proyectos con avance fisico y de ejecucion validos: 3688
+[2026-11-28 03:29:27] Figura guardada: figura3_fisico_vs_financiero
+[2026-11-28 03:29:27] Tabla guardada: tabla4_brecha_fisico_financiera (7 filas)
+[2026-11-28 03:29:27] Tabla guardada: tabla5_costo_por_beneficiario (10 filas)
+[2026-11-28 03:29:28] Tabla guardada: tabla6_regresion_avance_fisico (5 filas)
+[2026-11-28 03:29:28] MCO: N=3688 | R2=0.726
+[2026-11-28 03:29:28] FIN 04_analisis
