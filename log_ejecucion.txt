@@ -15,3 +15,26 @@
 [2026-11-27 13:10:03] Detalle: 8913 inversiones de Junín
 [2026-11-27 13:10:03] Proyectos del Seguimiento que cruzan con el Detalle: 2538 de 3771
 [2026-11-27 13:10:03] FIN 02_scraping_web
+[2026-11-27 22:32:36] INICIO 01_extraccion_api | matrícula 2024200538E | 2019-01-01 a 2025-12-31
+[2026-11-27 22:32:36] GET https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01271PM/json/2019-1/2025-12 params=None -> HTTP 200
+[2026-11-27 22:32:37] BCRP PN01271PM (Índice de precios Lima Metropolitana (var% mensual) - IPC): 84 meses, 0 sin dato | SHA256=0bb2a9eb80c31b2de15c285c3fab7f5383fb4c9c6441c1b233dbc3bfc295f08f
+[2026-11-27 22:33:20] GET https://api.worldbank.org/v2/country/PER/indicator/NY.GDP.MKTP.KD.ZG params={'format': 'json', 'date': '2019:2025', 'per_page': 100} -> HTTP 200
+[2026-11-27 22:33:21] Banco Mundial NY.GDP.MKTP.KD.ZG: 7 años | SHA256=64cce548b197b2cc2f82da689bbdb2a8e56d02946dd2933c3337904f1758aac3
+[2026-11-27 22:33:21] FIN 01_extraccion_api
+[2026-11-27 22:39:53] INICIO 01_extraccion_api | matrícula 2024200538E | 2019-01-01 a 2025-12-31
+[2026-11-27 22:39:54] GET https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN01271PM/json/2019-1/2025-12 params=None -> HTTP 200
+[2026-11-27 22:39:55] BCRP PN01271PM (Índice de precios Lima Metropolitana (var% mensual) - IPC): 84 meses, 0 sin dato | SHA256=0bb2a9eb80c31b2de15c285c3fab7f5383fb4c9c6441c1b233dbc3bfc295f08f
+[2026-11-27 22:39:55] GET https://api.worldbank.org/v2/country/PER/indicator/NY.GDP.MKTP.KD.ZG params={'format': 'json', 'date': '2019:2025', 'per_page': 100} -> HTTP 200
+[2026-11-27 22:39:56] Banco Mundial NY.GDP.MKTP.KD.ZG: 7 años | SHA256=64cce548b197b2cc2f82da689bbdb2a8e56d02946dd2933c3337904f1758aac3
+[2026-11-27 22:39:56] FIN 01_extraccion_api
+[2026-11-27 22:40:44] INICIO 02_scraping_web | matrícula 2024200538E | 2019-01-01 a 2025-12-31
+[2026-11-27 22:40:45] robots.txt -> HTTP 404 | '<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">\n<html><head>\n<title>404 Not Found</title>\n</head><body>\n<h1>Not Found</h1>\n<p>The requested URL was not found on this server.</p>\n<hr>\n<address>Apach'
+[2026-11-27 22:40:46] Ya existe 2025-Seguimiento-PI.csv; se reutiliza
+[2026-11-27 22:40:50] 2025-Seguimiento-PI.csv | SHA256=09ca53c79f3416adde4dfa12ea4304993381358207eb86e364a16f207a88e426
+[2026-11-27 22:41:00] Archivo 2025: 17649 filas de Junín; años hallados: [2019, 2020, 2021, 2022, 2023, 2024, 2025]
+[2026-11-27 22:41:00] Ya existe DETALLE_INVERSIONES.csv; se reutiliza
+[2026-11-27 22:41:05] DETALLE_INVERSIONES.csv | SHA256=ecf5a3c3551a689f90e1d4bee6edb2017f5f6d8eb5b0a0d8a2ec070e38ba8b28
+[2026-11-27 22:41:13] Seguimiento: 17649 filas | proyectos únicos=3771 | años=['2019', '2020', '2021', '2022', '2023', '2024', '2025']
+[2026-11-27 22:41:13] Detalle: 8913 inversiones de Junín
+[2026-11-27 22:41:13] Proyectos del Seguimiento que cruzan con el Detalle: 2538 de 3771
+[2026-11-27 22:41:13] FIN 02_scraping_web
