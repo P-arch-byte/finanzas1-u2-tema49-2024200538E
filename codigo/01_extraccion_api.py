@@ -1,7 +1,7 @@
 # Nombres y apellidos: PIERO MARLON YUPANQUI MARTINEZ
 # Código de matrícula: 2024200538E
 # Tema 49 (Unidad II): Evaluación de la inversión pública en la región Junín: ejecución y rentabilidad social
-# Fecha de extracción: 2026-11-26
+# Fecha de extracción: 2026-11-28
 """Vía API: BCRPData (IPC, variación % mensual) y Banco Mundial (crecimiento del PBI de Perú)."""
 import hashlib, json, time
 from datetime import datetime

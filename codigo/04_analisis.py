@@ -1,8 +1,8 @@
 # Nombres y apellidos: PIERO MARLON YUPANQUI MARTINEZ
 # Código de matrícula: 2024200538E
 # Tema 49 (Unidad II): Evaluación de la inversión pública en la región Junín: ejecución y rentabilidad social
-# Fecha de extracción: 2026-11-27
-"""Estimaciones, tablas y figuras del artículo, generadas solo desde datos_procesados."""
+# Fecha de extracción: 2026-11-28
+"""Estimaciones, tablas y figuras del artículo, generadas solo desde datos_procesados y guardadas en /salidas."""
 from datetime import datetime
 from pathlib import Path
 import numpy as np
@@ -13,6 +13,7 @@ import matplotlib.pyplot as plt
 
 COD = "2024200538E"
 SEMILLA = 538            # últimos cuatro dígitos del código de matrícula (0538)
+UMBRAL_BRECHA = 20       # puntos porcentuales para clasificar una brecha como "grande"
 RAIZ = Path(__file__).resolve().parents[1]
 PROC, SAL = RAIZ / "datos_procesados", RAIZ / "salidas"
 SAL.mkdir(parents=True, exist_ok=True)
@@ -26,7 +27,7 @@ def log(msg):
         f.write(linea + "\n")
 
 def guardar_tabla(t, nombre, dec=2):
-    """Guarda la tabla en CSV y en LaTeX (los encabezados no llevan % ni guiones bajos)."""
+    """Guarda la tabla en CSV y en LaTeX."""
     t.to_csv(SAL / f"{nombre}.csv", encoding="utf-8")
     try:
         t.round(dec).to_latex(SAL / f"{nombre}.tex", float_format=f"%.{dec}f")
@@ -43,12 +44,13 @@ def guardar_fig(fig, nombre):
     log(f"Figura guardada: {nombre}")
 
 df = pd.read_csv(PROC / f"datos_procesados_{COD}.csv", dtype={"cui": str, "ubigeo": str})
+df["con_presupuesto"] = df["con_presupuesto"].astype(bool)
 log(f"INICIO 04_analisis | {len(df)} filas x {len(df.columns)} columnas | {df['cui'].nunique()} proyectos")
-cp = df[df["con_presupuesto"]].copy()        # proyecto-año con PIM positivo
+cp = df[df["con_presupuesto"]].copy()          # proyecto-año con PIM positivo
 
-# ---- Muestra de 10 observaciones para cotejar con el portal del MEF (verificación n.º 1) ----
-muestra = cp.sample(10, random_state=SEMILLA)[["cui", "anio", "nombre_proyecto", "costo_actual", "pia", "pim", "devengado"]]
-muestra.to_csv(SAL / "muestra_cotejo_10_obs.csv", index=False, encoding="utf-8")
+# ---- Muestra de 10 observaciones para el cotejo con el portal del MEF (verificación n.º 1) ----
+cols_m = ["cui", "anio", "nombre_proyecto", "ejecutora", "costo_actual", "pia", "pim", "devengado"]
+cp.sample(10, random_state=SEMILLA)[cols_m].to_csv(SAL / "muestra_cotejo_10_obs.csv", index=False, encoding="utf-8")
 log("Muestra de cotejo guardada: muestra_cotejo_10_obs.csv")
 
 # ---- Tabla 1: estadísticos descriptivos (MEF) ----
@@ -56,6 +58,7 @@ nombres = {"pim_real": "PIM real (S/ 2025)", "devengado_real": "Devengado real (
            "avance_pim_pct": "Devengado sobre PIM (porcentaje)",
            "avance_costo_pct": "Ejecucion acumulada sobre costo (porcentaje)",
            "avance_fisico_pct": "Avance fisico (porcentaje)",
+           "avance_fin_det_pct": "Avance financiero del Detalle (porcentaje)",
            "habitantes_beneficiarios": "Habitantes beneficiarios"}
 t1 = df[list(nombres)].describe(percentiles=[.25, .5, .75]).T[["count", "mean", "std", "min", "25%", "50%", "75%", "max"]]
 t1.index = [nombres[i] for i in t1.index]
@@ -63,13 +66,10 @@ t1.columns = ["N", "Media", "Desv. est.", "Min", "P25", "Mediana", "P75", "Max"]
 guardar_tabla(t1, "tabla1_descriptivos")
 
 # ---- Tabla 2: ejecución anual en soles reales + contexto macro (MEF + BCRP + Banco Mundial) ----
-t2 = cp.groupby("anio").agg(proyectos=("cui", "nunique"), pim_real=("pim_real", "sum"),
-                            devengado_real=("devengado_real", "sum"))
-t2["pim_real"] /= 1e6
-t2["devengado_real"] /= 1e6
+t2 = cp.groupby("anio").agg(proyectos=("cui", "nunique"), pim_real=("pim_real", "sum"), devengado_real=("devengado_real", "sum"))
+t2[["pim_real", "devengado_real"]] /= 1e6
 t2["avance_agregado"] = t2["devengado_real"] / t2["pim_real"] * 100
-macro = df.groupby("anio")[["inflacion_anual_pct", "crecimiento_pbi_pct"]].first()
-t2 = t2.join(macro)
+t2 = t2.join(df.groupby("anio")[["inflacion_anual_pct", "crecimiento_pbi_pct"]].first())
 t2.columns = ["Proyectos con PIM", "PIM real (mill. S/ 2025)", "Devengado real (mill. S/ 2025)",
               "Avance agregado (porcentaje)", "Inflacion anual IPC (porcentaje)", "Crecimiento PBI (porcentaje)"]
 guardar_tabla(t2, "tabla2_ejecucion_anual")
@@ -92,42 +92,45 @@ fig, ax = plt.subplots(figsize=(6.5, 4.5))
 ax.scatter(t2.iloc[:, 5], t2.iloc[:, 3])
 for anio, fila in t2.iterrows():
     ax.annotate(str(anio), (fila.iloc[5], fila.iloc[3]), textcoords="offset points", xytext=(5, 5))
-ax.set_xlabel("Crecimiento del PBI de Peru (porcentaje)"); ax.set_ylabel("Avance agregado (devengado sobre PIM, porcentaje)")
+ax.set_xlabel("Crecimiento del PBI de Peru (porcentaje)")
+ax.set_ylabel("Avance agregado (devengado sobre PIM, porcentaje)")
 guardar_fig(fig, "figura2_avance_vs_pbi")
 r_pbi = t2.iloc[:, 3].corr(t2.iloc[:, 5])
 log(f"Correlacion avance agregado vs crecimiento PBI (n={len(t2)} años, exploratoria): {r_pbi:.3f}")
 
 # ---- Tabla 3: ejecución por función (MEF) ----
-t3 = cp.groupby("funcion").agg(proyectos=("cui", "nunique"), pim_real=("pim_real", "sum"),
-                               devengado_real=("devengado_real", "sum"))
+t3 = cp.groupby("funcion").agg(proyectos=("cui", "nunique"), pim_real=("pim_real", "sum"), devengado_real=("devengado_real", "sum"))
 t3["avance"] = t3["devengado_real"] / t3["pim_real"] * 100
 t3[["pim_real", "devengado_real"]] /= 1e6
 t3 = t3.sort_values("pim_real", ascending=False).head(10)
 t3.columns = ["Proyectos", "PIM real (mill. S/ 2025)", "Devengado real (mill. S/ 2025)", "Avance (porcentaje)"]
 guardar_tabla(t3, "tabla3_ejecucion_por_funcion")
 
-# ---- Muestra por proyecto: último año disponible ----
+# ---- Una fila por proyecto (último año disponible) para comparar avances ----
 ult = df.sort_values("anio").groupby("cui").tail(1)
+log(f"Diagnostico: correlacion AVANCE_EJECUCION vs avance fisico = "
+    f"{ult['avance_ejecucion_det_pct'].corr(ult['avance_fisico_pct']):.3f} "
+    f"(su definicion se verifica en el diccionario oficial del MEF; no se usa como avance financiero)")
 ok = ult["avance_fisico_pct"].between(0, 100) & ult["avance_fin_det_pct"].between(0, 150)
 mfin = ult[ok].copy()
-mfin["avance_fin"] = mfin["avance_fin_det_pct"]     # devengado acumulado sobre costo actualizado (Detalle)
-log(f"Correlacion AVANCE_EJECUCION (Detalle) vs avance fisico: {ult['avance_ejecucion_det_pct'].corr(ult['avance_fisico_pct']):.3f} (casi identicas: no se usa como avance financiero)")
-log(f"Proyectos con avance fisico y de ejecucion validos: {len(mfin)}")
+mfin["avance_fin"] = mfin["avance_fin_det_pct"]
+log(f"Proyectos con avance fisico y financiero validos: {len(mfin)} de {ult['cui'].nunique()} "
+    f"({len(mfin) / ult['cui'].nunique() * 100:.1f} por ciento; los resultados valen solo para ellos)")
 
-# ---- Figura 3 y Tabla 4: avance físico frente a avance de ejecución (MEF Detalle) ----
+# ---- Figura 3 y Tabla 4: avance físico frente a avance financiero (MEF Detalle) ----
 fig, ax = plt.subplots(figsize=(6.5, 5))
 ax.scatter(mfin["avance_fin"], mfin["avance_fisico_pct"], s=8, alpha=0.35)
-ax.plot([0, 100], [0, 100], "r--", label="Igualdad fisico = ejecucion")
-ax.set_xlabel("Avance de ejecucion del Detalle (porcentaje)")
+ax.plot([0, 100], [0, 100], "r--", label="Igualdad fisico = financiero")
+ax.set_xlabel("Avance financiero (devengado acumulado sobre costo actualizado, porcentaje)")
 ax.set_ylabel("Avance fisico (porcentaje)"); ax.legend()
 guardar_fig(fig, "figura3_fisico_vs_financiero")
-pear = mfin["avance_fin"].corr(mfin["avance_fisico_pct"])
-spear = mfin[["avance_fin", "avance_fisico_pct"]].rank().corr().iloc[0, 1]
-brecha = (mfin["avance_fin"] - mfin["avance_fisico_pct"])
-t4 = pd.DataFrame({"Valor": [len(mfin), pear, spear, brecha.mean(), brecha.median(),
-                             (brecha > 20).mean() * 100, (brecha < -20).mean() * 100]},
+brecha = mfin["avance_fin"] - mfin["avance_fisico_pct"]
+t4 = pd.DataFrame({"Valor": [len(mfin), mfin["avance_fin"].corr(mfin["avance_fisico_pct"]),
+                             mfin[["avance_fin", "avance_fisico_pct"]].rank().corr().iloc[0, 1],
+                             brecha.mean(), brecha.median(),
+                             (brecha > UMBRAL_BRECHA).mean() * 100, (brecha < -UMBRAL_BRECHA).mean() * 100]},
                   index=["Proyectos (N)", "Correlacion de Pearson", "Correlacion de Spearman",
-                         "Brecha media (ejecucion menos fisico, puntos)", "Brecha mediana (puntos)",
+                         "Brecha media (financiero menos fisico, puntos)", "Brecha mediana (puntos)",
                          "Proyectos con gasto muy por delante de la obra (porcentaje)",
                          "Proyectos con obra muy por delante del gasto (porcentaje)"])
 guardar_tabla(t4, "tabla4_brecha_fisico_financiera")
@@ -154,8 +157,9 @@ try:
 except Exception as e:
     log(f"AVISO: no se estimó la regresión: {e}")
 
-print("\n=== TABLA 2: EJECUCION ANUAL ===\n", t2.round(2).to_string())
-print("\n=== TABLA 3: POR FUNCION ===\n", t3.round(2).to_string())
-print("\n=== TABLA 4: BRECHA FISICO-FINANCIERA ===\n", t4.round(2).to_string())
-print("\n=== TABLA 5: COSTO POR BENEFICIARIO ===\n", t5.round(2).to_string())
+print("\n=== TABLA 2 ===\n", t2.round(2).to_string())
+print("\n=== TABLA 3 ===\n", t3.round(2).to_string())
+print("\n=== TABLA 4 ===\n", t4.round(2).to_string())
+print("\n=== TABLA 5 ===\n", t5.round(2).to_string())
+print("\n=== TABLA 6 ===\n", t6.round(4).to_string() if "t6" in globals() else "sin regresion")
 log("FIN 04_analisis")

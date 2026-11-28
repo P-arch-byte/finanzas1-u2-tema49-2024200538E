@@ -1,8 +1,8 @@
 # Nombres y apellidos: PIERO MARLON YUPANQUI MARTINEZ
 # Código de matrícula: 2024200538E
 # Tema 49 (Unidad II): Evaluación de la inversión pública en la región Junín: ejecución y rentabilidad social
-# Fecha de extracción: 2026-11-27
-"""Limpieza y unión de las fuentes por llave común (CUI + año; año para BCRP y Banco Mundial).
+# Fecha de extracción: 2026-11-28
+"""Limpieza y unión de las fuentes: MEF Seguimiento (CUI + año), MEF Detalle (CUI), BCRP y Banco Mundial (año).
 Genera datos_procesados_<código>.csv y su hash SHA-256."""
 import hashlib
 from datetime import datetime
@@ -13,10 +13,11 @@ import pandas as pd
 # ---------- PARÁMETROS CONGELADOS ----------
 COD = "2024200538E"
 FECHA_INICIO, FECHA_CORTE = "2019-01-01", "2025-12-31"
-ANIO_INI, ANIO_FIN = 2019, 2025
-ANIO_BASE = 2025            # año base del deflactor (soles constantes de 2025)
-UMBRAL_ATIPICO = 150.0      # avance (%) por encima del cual se marca como atípico
+ANIO_INI, ANIO_FIN = int(FECHA_INICIO[:4]), int(FECHA_CORTE[:4])
+ANIO_BASE = 2025            # año base del deflactor: soles constantes de 2025
+UMBRAL_ATIPICO = 150.0      # avance (%) por encima del cual se marca como atípico (no se elimina)
 
+# ---------- RUTAS RELATIVAS ----------
 RAIZ = Path(__file__).resolve().parents[1]
 CRUDOS, PROC, SALIDAS = RAIZ / "datos_crudos", RAIZ / "datos_procesados", RAIZ / "salidas"
 for d in (PROC, SALIDAS):
@@ -35,10 +36,10 @@ def num(s):
     return pd.to_numeric(s, errors="coerce")
 
 def limpiar_seguimiento():
-    """MEF Seguimiento-PI -> una fila por proyecto (CUI) y año."""
+    """MEF Seguimiento-PI -> una fila por proyecto (CUI) y año, sumando las fuentes de financiamiento."""
     seg = pd.read_csv(CRUDOS / f"datos_crudos_{COD}_mef_seguimiento.csv", dtype=str)
     seg.columns = seg.columns.str.strip()
-    seg["cui"] = seg["PRODUCTO_PROYECTO"].str.strip()
+    seg["cui"] = seg["PRODUCTO_PROYECTO"].str.strip()          # código del proyecto (llave con el Detalle)
     seg["anio"] = num(seg["ANO_EJE"]).astype("Int64")
     n0 = len(seg)
     seg = seg[seg["anio"].between(ANIO_INI, ANIO_FIN) & seg["cui"].notna()].copy()
@@ -47,10 +48,10 @@ def limpiar_seguimiento():
               "MONTO_DEVENGADO_ANO_EJE": "devengado", "MONTO_EJECUCION_TOTAL": "ejecucion_acumulada"}
     for orig, nuevo in montos.items():
         seg[nuevo] = num(seg[orig])
-        log(f"  {orig}: {seg[nuevo].isna().sum()} faltantes")
-    for c in ("pia", "pim", "devengado"):        # sin registro de gasto en el año = 0
+        log(f"  {orig}: {int(seg[nuevo].isna().sum())} faltantes")
+    for c in ("pia", "pim", "devengado"):          # sin registro de gasto en el año = 0
         seg[c] = seg[c].fillna(0)
-    varia = seg.groupby(["cui", "anio"])["costo_actual"].nunique().gt(1).sum()
+    varia = int(seg.groupby(["cui", "anio"])["costo_actual"].nunique().gt(1).sum())
     log(f"  Grupos CUI-año donde el costo varía entre filas: {varia} (se toma el máximo)")
     agg = seg.groupby(["cui", "anio"], as_index=False).agg(
         nombre_proyecto=("PRODUCTO_PROYECTO_NOMBRE", "first"),
@@ -70,8 +71,8 @@ def limpiar_detalle():
     det = pd.read_csv(CRUDOS / f"datos_crudos_{COD}_mef_detalle.csv", dtype=str)
     det.columns = det.columns.str.replace("\ufeff", "", regex=False).str.replace('"', "", regex=False).str.strip()
     cols = ["CODIGO_UNICO", "ESTADO", "SITUACION", "TIPO_INVERSION", "DES_TIPOLOGIA", "MONTO_VIABLE",
-            "AVANCE_FISICO", "AVANCE_EJECUCION", "NUM_HABITANTES_BENEF", "PROVINCIA", "DISTRITO",
-            "UBIGEO", "ANIO_PROCESO", "COSTO_ACTUALIZADO", "DEVEN_ACUMUL_ANIO_ANT", "DEV_ANIO_ACTUAL"]
+            "AVANCE_FISICO", "AVANCE_EJECUCION", "NUM_HABITANTES_BENEF", "PROVINCIA", "DISTRITO", "UBIGEO",
+            "ANIO_PROCESO", "COSTO_ACTUALIZADO", "DEVEN_ACUMUL_ANIO_ANT", "DEV_ANIO_ACTUAL"]
     faltan = [c for c in cols if c not in det.columns]
     if faltan:
         raise SystemExit(f"Columnas ausentes en el Detalle: {faltan}")
@@ -84,19 +85,20 @@ def limpiar_detalle():
     for c in ("MONTO_VIABLE", "AVANCE_FISICO", "AVANCE_EJECUCION", "NUM_HABITANTES_BENEF",
               "COSTO_ACTUALIZADO", "DEVEN_ACUMUL_ANIO_ANT", "DEV_ANIO_ACTUAL"):
         det[c] = num(det[c])
+    # Avance financiero medido en la misma foto del Detalle que el avance físico:
+    # (devengado acumulado hasta el año anterior + devengado del año actual) / costo actualizado
+    dev_acum = det["DEVEN_ACUMUL_ANIO_ANT"].fillna(0) + det["DEV_ANIO_ACTUAL"].fillna(0)
+    det["avance_fin_det_pct"] = np.where(det["COSTO_ACTUALIZADO"] > 0, dev_acum / det["COSTO_ACTUALIZADO"] * 100, np.nan)
     det = det.rename(columns={"ESTADO": "estado", "SITUACION": "situacion", "TIPO_INVERSION": "tipo_inversion",
                               "DES_TIPOLOGIA": "tipologia", "MONTO_VIABLE": "monto_viable",
                               "AVANCE_FISICO": "avance_fisico_pct", "AVANCE_EJECUCION": "avance_ejecucion_det_pct",
                               "NUM_HABITANTES_BENEF": "habitantes_beneficiarios", "PROVINCIA": "provincia",
                               "DISTRITO": "distrito", "UBIGEO": "ubigeo"})
     det["en_detalle"] = True
-    # Avance financiero medido en la misma foto del Detalle que el avance físico
-    dev_acum = det["DEVEN_ACUMUL_ANIO_ANT"].fillna(0) + det["DEV_ANIO_ACTUAL"].fillna(0)
-    det["avance_fin_det_pct"] = np.where(det["COSTO_ACTUALIZADO"] > 0, dev_acum / det["COSTO_ACTUALIZADO"] * 100, np.nan)
     return det.drop(columns=["CODIGO_UNICO", "ANIO_PROCESO", "COSTO_ACTUALIZADO", "DEVEN_ACUMUL_ANIO_ANT", "DEV_ANIO_ACTUAL"])
 
 def preparar_ipc():
-    """BCRP: IPC mensual (var %) -> índice, inflación anual y factor deflactor (base ANIO_BASE)."""
+    """BCRP: IPC mensual (variación %) -> índice encadenado, inflación anual y factor deflactor (base ANIO_BASE)."""
     ipc = pd.read_csv(CRUDOS / f"datos_crudos_{COD}_bcrp_ipc.csv", dtype=str)
     ipc["anio"] = ipc["periodo"].str[-4:].astype(int)
     ipc["var"] = num(ipc["valor"])
@@ -120,10 +122,10 @@ def main():
     log(f"INICIO 03_limpieza_datos | {FECHA_INICIO} a {FECHA_CORTE}")
     df = limpiar_seguimiento()
     df["anio"] = df["anio"].astype(int)
-    df = df.merge(preparar_ipc(), on="anio", how="left")
-    df = df.merge(preparar_pbi(), on="anio", how="left")
-    df = df.merge(limpiar_detalle(), on="cui", how="left")
-    df["en_detalle"] = df["en_detalle"].fillna(False)
+    df = df.merge(preparar_ipc(), on="anio", how="left")                 # llave: año
+    df = df.merge(preparar_pbi(), on="anio", how="left")                 # llave: año
+    df = df.merge(limpiar_detalle(), on="cui", how="left")               # llave: CUI
+    df["en_detalle"] = df["en_detalle"].eq(True)
     # Variables derivadas
     df["avance_pim_pct"] = np.where(df["pim"] > 0, df["devengado"] / df["pim"] * 100, np.nan)
     df["avance_costo_pct"] = np.where(df["costo_actual"] > 0, df["ejecucion_acumulada"] / df["costo_actual"] * 100, np.nan)
@@ -133,6 +135,7 @@ def main():
     df["atipico_avance"] = (df["avance_pim_pct"] > UMBRAL_ATIPICO) | (df["avance_costo_pct"] > UMBRAL_ATIPICO)
     log(f"Valores atípicos marcados (avance > {UMBRAL_ATIPICO}%): {int(df['atipico_avance'].sum())}")
     df = df.sort_values(["cui", "anio"]).reset_index(drop=True)
+    assert not df.duplicated(["cui", "anio"]).any(), "Hay duplicados CUI-año"
     salida = PROC / f"datos_procesados_{COD}.csv"
     df.to_csv(salida, index=False, encoding="utf-8")
     h = hashlib.sha256(salida.read_bytes()).hexdigest()
